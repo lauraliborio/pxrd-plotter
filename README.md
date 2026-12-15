@@ -1,6 +1,6 @@
 # PXRD Plotter
 
-Python tools for plotting and exporting powder X-ray diffraction patterns, integrating observed and background areas, and plotting crystallite sizes and phase percentages. 
+Python tools for plotting and exporting powder X-ray diffraction patterns, integrating observed and background areas, plotting crystallite sizes and phase percentages, and summing and plotting Raman spectra. 
 
 ## Install and run
 
@@ -80,6 +80,7 @@ The analysis tools are listed in workflow order below. They can also be used ind
 | 1 | PXRD crystallinity: integrated areas | [pxrd_integrated_areas.py](pxrd_integrated_areas.py) |
 | 2 | Crystallite size with supplied uncertainties | [crystallite_size_with_errors.py](crystallite_size_with_errors.py) |
 | 3 | Phase percentage | [phase_percentage_plot.py](phase_percentage_plot.py) |
+| 4 | Raman spectrum summing and plotting | [raman_sum_and_stack2.py](raman_sum_and_stack2.py) |
 
 ### 1. PXRD crystallinity: integrated areas
 
@@ -137,7 +138,34 @@ The supplied configuration plots **T only**, using the third input column. Edit 
 
 Close the window to export PNG, SVG and PDF. The same `--no-show` and `--output-dir` options are available. If `INPUT_FAMILIES` is empty and no files are passed, a multiple-file picker opens.
 
-All three scripts retain the uploaded code and settings. Their repository filenames omit the attachment copy suffixes. Experimental input data are not included. The plotting tools use the existing NumPy/Matplotlib requirements; the integration tool uses Python's standard library, plus Tkinter for its GUI and optional `tkinterdnd2` for drag-and-drop.
+The three PXRD analysis scripts retain the uploaded code and settings. Their repository filenames omit the attachment copy suffixes. Experimental input data are not included. The plotting tools use the existing NumPy/Matplotlib requirements; the integration tool uses Python's standard library, plus Tkinter for its GUI and optional `tkinterdnd2` for drag-and-drop.
+
+### 4. Raman plotter
+
+[raman_sum_and_stack2.py](raman_sum_and_stack2.py) sums repeated spectra for each sample and produces an overlaid or stacked comparison plot.
+
+1. Put your Raman files beside the script, or edit `DATA_DIR`.
+2. Edit `SAMPLES` to list each sample's input files and display label. Dictionary order sets the bottom-to-top order in stacked mode.
+3. Run:
+
+   ```sh
+   python raman_sum_and_stack2.py
+   ```
+
+The reader accepts numeric Raman-shift and intensity columns separated by whitespace, tabs, commas or semicolons, skipping nonnumeric headers. `X_COLUMN` and `Y_COLUMN` select the columns. Files within a sample are **summed**, rather than averaged. When their grids differ, subsequent spectra are interpolated onto the first file's grid; they must cover its full Raman-shift range.
+
+| Setting | Effect |
+| --- | --- |
+| `UNSTACK = True` | Overlay curves on the same baseline; this is the supplied default. |
+| `UNSTACK = False` | Stack curves vertically, using `STACK_GAP` to set the spacing. |
+| `NORMALIZE_TRACES = True` | Scale nonconstant traces to 0–1 for plotting; enabled by default. |
+| `X_RANGE = (100, 1200)` | Limit the plotted Raman-shift range; `None` uses the full range. |
+| `SHOW_PLOT = False` | Save without opening the plot window. |
+| `OUTPUT_DIR` | Output folder; defaults to `raman_results` inside `DATA_DIR`. |
+
+Outputs are one raw `<sample>_summed.xy` file per sample plus `raman_overlaid.png` and `raman_overlaid.pdf`, or the corresponding `raman_stacked` files. The summed XY exports retain the full range and are written before plotting normalization or cropping. PNG export uses 300 DPI. Existing output files with the same names are replaced.
+
+The script uses the existing NumPy/Matplotlib dependencies. Its uploaded code and settings are preserved; only the attachment's ` copy` filename suffix was removed.
 
 ## Contact
 
