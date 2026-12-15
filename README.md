@@ -1,6 +1,6 @@
 # PXRD Plotter
 
-A Python desktop GUI for plotting and exporting powder X-ray diffraction patterns as TIF, JPG, PDF, SVG... 
+Python tools for plotting and exporting powder X-ray diffraction patterns, integrating observed and background areas, and plotting crystallite sizes and phase percentages. 
 
 ## Install and run
 
@@ -70,6 +70,74 @@ python plot_pxrd.py "C:/path/to/data"
 ```
 
 These scripts apply minimum-baseline subtraction and integrated-area normalization to sample patterns, and peak normalization to reference standards.
+
+## Analysis scripts
+
+The analysis tools are listed in workflow order below. They can also be used independently; the integration CSV is not an automatic input to the size or phase-percentage plots.
+
+| Order | Tool | Script |
+| --- | --- | --- |
+| 1 | PXRD crystallinity: integrated areas | [pxrd_integrated_areas.py](pxrd_integrated_areas.py) |
+| 2 | Crystallite size with supplied uncertainties | [crystallite_size_with_errors.py](crystallite_size_with_errors.py) |
+| 3 | Phase percentage | [phase_percentage_plot.py](phase_percentage_plot.py) |
+
+### 1. PXRD crystallinity: integrated areas
+
+Run the file-selection GUI:
+
+```sh
+python pxrd_integrated_areas.py
+```
+
+Add families of GSAS-II CSV exports containing named 2θ, observed-intensity and background columns, choose angular limits, and save one combined results CSV. Blank limits use each file's full angular range. For optional drag-and-drop support, install `tkinterdnd2`:
+
+```sh
+python -m pip install tkinterdnd2
+```
+
+A command-line batch is also supported:
+
+```sh
+python pxrd_integrated_areas.py --files sample1.csv sample2.csv --family H --xmin 15 --xmax 60 --output areas.csv
+```
+
+The script exports the observed area, background area and their difference, in intensity × degrees. It uses the supplied background, retains negative contributions, and applies no smoothing or normalization. This version exports integrated areas; it does not calculate crystallinity percentages.
+
+### 2. Crystallite size
+
+Use one five-column file per milling family:
+
+```text
+Time_min  H_size_nm  T_size_nm  H_error_nm  T_error_nm
+```
+
+Edit `DATA_DIRECTORY` and `INPUT_GROUPS` to set the files, labels and family colours, or pass input files directly:
+
+```sh
+python crystallite_size_with_errors.py family1.xy family2.xy
+```
+
+H is shown with squares and T with circles. Error bars use the supplied uncertainties; no sizes or uncertainties are fitted or recalculated. Use `NA` or `nan` for missing values. Close the plot window to export PNG, SVG and PDF. Add `--no-show` for export without a window, or `--output-dir results` to choose the destination.
+
+### 3. Phase percentage
+
+Use one three-column file per milling family:
+
+```text
+Time_min  H_percent  T_percent
+```
+
+Update the Windows paths and labels in `INPUT_FAMILIES`, or pass files directly:
+
+```sh
+python phase_percentage_plot.py family1.xy family2.xy
+```
+
+The supplied configuration plots **T only**, using the third input column. Edit `PHASES` to include H or change the displayed phases. Values are expected as percentages; set `INPUT_IS_FRACTION = True` for fractions between 0 and 1. Missing values can be `NA` or blank. The script plots supplied phase fractions without renormalizing them.
+
+Close the window to export PNG, SVG and PDF. The same `--no-show` and `--output-dir` options are available. If `INPUT_FAMILIES` is empty and no files are passed, a multiple-file picker opens.
+
+All three scripts retain the uploaded code and settings. Their repository filenames omit the attachment copy suffixes. Experimental input data are not included. The plotting tools use the existing NumPy/Matplotlib requirements; the integration tool uses Python's standard library, plus Tkinter for its GUI and optional `tkinterdnd2` for drag-and-drop.
 
 ## Contact
 
