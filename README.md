@@ -1,6 +1,6 @@
 # PXRD Plotter
 
-A Python desktop GUI for plotting and exporting powder X-ray diffraction patterns.
+A Python desktop GUI for plotting and exporting powder X-ray diffraction patterns as TIF, JPG, PDF, SVG... 
 
 ## Install and run
 
@@ -34,3 +34,7 @@ Sample patterns are cropped to the selected X range, corrected by subtracting th
 ## Export quality
 
 Set figure width and height for the final output. PNG uses the selected DPI; SVG and PDF preserve vector curves. SVG text can be exported as paths or editable text.
+
+## Contact
+
+Laura Libório / laura.liborio@usp.br
